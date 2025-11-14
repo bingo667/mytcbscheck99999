@@ -1,0 +1,30 @@
+name: Build and Upload tb.tar
+
+on:
+  workflow_dispatch:  # 允许手动触发
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Pull ThingsBoard image
+        run: |
+          docker pull thingsboard/tb-postgres:latest
+
+      - name: Save image to tar
+        run: |
+          docker save thingsboard/tb-postgres:latest -o tb.tar
+          ls -lh tb.tar
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tb-tar
+          path: tb.tar
+          retention-days: 7
